@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI-Powered Fitness Mirror</title>
+    <link rel="stylesheet" href="src/style.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Outfit:wght@300;500;700&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <!-- The Stage: Everything interactive happens here, pinned to viewport -->
+    <div id="stage">
+
+        <!-- Background Animation -->
+        <canvas id="hero-canvas"></canvas>
+
+        <!-- Layer 1: Hero Content -->
+        <div id="hero-layer" class="layer active">
+            <div class="hero-content">
+                <h1>AI-POWERED<br>FITNESS MIRROR</h1>
+                <p class="subtitle">INTELLIGENT FORM CORRECTION</p>
+            </div>
+        </div>
+
+        <!-- Layer 2: Interaction (Button) -->
+        <div class="interaction-layer">
+            <button id="ai-trigger" class="ai-button">
+                START AI ANALYSIS
+            </button>
+        </div>
+
+        <!-- Layer 3: About Content (Fades in over hero) -->
+        <div id="about-layer" class="layer">
+            <div class="content-wrapper">
+                <h2>WHY WE ARE BUILDING THIS</h2>
+                <p class="about-text">
+                    We are building an AI-powered fitness mirror that combines motion-based animation and video
+                    intelligence.
+                </p>
+                <p class="about-text">
+                    Photos control the motion. Video powers the intelligence. This is the future of training.
+                </p>
+            </div>
+        </div>
+
+        <!-- Layer 4: AI Analysis Interface -->
+        <div id="analysis-layer" class="layer">
+            <!-- State 0: Selection (Default) -->
+            <div id="selection-state" class="analysis-container active">
+                <div class="selection-header">
+                    <h2>SELECT YOUR WORKOUT</h2>
+                    <p>Choose the exercise you want to analyze</p>
+                </div>
+                <div class="workout-grid">
+                    <div class="glass-card workout-card" data-workout="deadlift">
+                        <h3>DEADLIFT</h3>
+                    </div>
+                    <div class="glass-card workout-card" data-workout="overhead_press">
+                        <h3>OVERHEAD PRESS</h3>
+                    </div>
+                    <div class="glass-card workout-card" data-workout="squat">
+                        <h3>SQUAT</h3>
+                    </div>
+                    <div class="glass-card workout-card" data-workout="bench_press">
+                        <h3>BENCH PRESS</h3>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State 1: Upload (Hidden) -->
+            <div id="upload-state" class="analysis-container hidden">
+                <button id="back-to-selection" class="back-link">← Back to Selection</button>
+                <div class="glass-card upload-card">
+                    <div class="icon-zone">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="1.5">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="17 8 12 3 7 8" />
+                            <line x1="12" y1="3" x2="12" y2="15" />
+                        </svg>
+                    </div>
+                    <h3>UPLOAD WORKOUT VIDEO</h3>
+                    <p class="upload-instruction">Drag & drop or click to browse</p>
+                    <input type="file" id="video-upload" accept="video/mp4,video/quicktime" hidden>
+                    <button id="upload-btn-trigger" class="upload-btn">CHOOSE FILE</button>
+
+                    <div id="upload-progress" class="hidden">
+                        <div class="progress-bar">
+                            <div class="fill"></div>
+                        </div>
+                        <span class="status-text">Analyzing movement...</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- State 2: Results (Hidden) -->
+            <div id="results-state" class="analysis-container hidden">
+                <div class="results-header">
+                    <h2>EXERCISE FEEDBACK</h2>
+                    <p>Analyze your workout and get detailed feedback.</p>
+                </div>
+
+                <div class="results-grid">
+                    <!-- Video Player -->
+                    <div class="glass-card video-card">
+                        <div class="video-wrapper">
+                            <video id="analysis-video" controls playsinline></video>
+                            <div class="video-overlay">
+                                <div class="badge">Analyzed</div>
+                                <div class="filename" id="video-filename">deadlift_video.mp4</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mistakes Panel -->
+                    <div class="glass-card mistakes-card">
+                        <h3>Mistakes Detected</h3>
+                        <ul id="mistakes-list">
+                            <!-- Populated by JS -->
+                        </ul>
+                    </div>
+
+                    <!-- Voice Feedback -->
+                    <div class="glass-card voice-card">
+                        <h3>Voice Feedback</h3>
+                        <div class="voice-visualizer">
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                            <div class="waveform-bar"></div>
+                        </div>
+                        <p id="voice-transcript" class="transcript">Wait for analysis...</p>
+                        <div class="voice-controls">
+                            <button class="voice-btn" title="Play">▶</button>
+                            <button class="voice-btn" title="Pause">⏸</button>
+                            <button class="voice-btn" title="Replay">↺</button>
+                            <div class="toggle-wrapper">
+                                <span>Voice</span>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="back-nav">
+                    <button id="back-to-home">Back to Home</button>
+                </div>
+            </div>
+
+
+
+        </div>
+
+        <!-- Firebase Compat Scripts (Required for running without a server/module system) -->
+        <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-app-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore-compat.js"></script>
+        <script src="https://www.gstatic.com/firebasejs/10.13.1/firebase-storage-compat.js"></script>
+
+        <!-- Logic -->
+        <script src="src/app.js"></script>
+</body>
+
+</html>
